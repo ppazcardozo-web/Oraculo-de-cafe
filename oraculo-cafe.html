@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Oráculo del Café</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #070510;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    font-family: 'EB Garamond', serif;
+  }
+
+  .oracle-shell {
+    background: #0d0a1a;
+    border: 0.5px solid #2a1d4a;
+    border-radius: 24px;
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 560px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stars-bg {
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle var(--d, 3s) var(--delay, 0s) infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; }
+    50% { opacity: var(--max-op, 0.6); }
+  }
+
+  .oracle-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: #7a6a9a;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .eye-container {
+    position: relative;
+    z-index: 2;
+    cursor: pointer;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    user-select: none;
+  }
+
+  .eye-svg {
+    width: 200px;
+    height: 200px;
+    transition: transform 0.2s ease;
+  }
+
+  .eye-container:hover .eye-svg { transform: scale(1.05); }
+  .eye-container:active .eye-svg { transform: scale(0.97); }
+
+  .triangle-outer { fill: none; stroke: #4a3580; stroke-width: 1; }
+  .triangle-inner { fill: none; stroke: #6b50b8; stroke-width: 0.6; }
+  .eye-white { fill: #1a1030; stroke: #7c5fc8; stroke-width: 0.8; }
+  .iris { fill: #2a1a50; stroke: #9b7de8; stroke-width: 0.6; }
+  .pupil { fill: #0a0515; }
+  .iris-ring { fill: none; stroke: #c8a8ff; stroke-width: 0.4; opacity: 0.5; }
+  .eye-shine { fill: #e0d0ff; }
+
+  .ray {
+    stroke: #6b50b8;
+    stroke-width: 0.6;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .eye-container.active .ray { opacity: 1; }
+
+  .orbit-dot { fill: #9b7de8; opacity: 0; }
+  .eye-container.active .orbit-dot {
+    animation: orbit 3s linear infinite;
+    opacity: 1;
+  }
+
+  @keyframes orbit {
+    from { transform: rotate(0deg); transform-box: fill-box; transform-origin: center; }
+    to   { transform: rotate(360deg); transform-box: fill-box; transform-origin: center; }
+  }
+
+  .eye-hint {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: #5a4a7a;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .eye-container:hover .eye-hint { color: #9b7de8; }
+
+  .pulse-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid #7c5fc8;
+    opacity: 0;
+  }
+  .eye-container.pulsing .pulse-ring {
+    animation: pulse-out 0.8s ease-out forwards;
+  }
+  @keyframes pulse-out {
+    0%   { width: 70px; height: 70px; top: 65px; left: 65px; opacity: 0.7; }
+    100% { width: 180px; height: 180px; top: -25px; left: -25px; opacity: 0; }
+  }
+
+  .divider {
+    width: 140px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, #4a3580, transparent);
+    margin: 0 auto 2rem;
+    position: relative;
+    z-index: 2;
+  }
+  .divider-dot {
+    width: 5px; height: 5px;
+    background: #7c5fc8;
+    border-radius: 50%;
+    position: absolute;
+    top: -2px; left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .phrase-area {
+    position: relative;
+    z-index: 2;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    transition: opacity 0.35s ease;
+  }
+  .phrase-area.fading { opacity: 0; }
+
+  .phrase-cat {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: #9b7de8;
+    padding: 4px 16px;
+    border: 0.5px solid #4a3580;
+    border-radius: 20px;
+  }
+
+  .phrase-text {
+    font-family: 'EB Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    line-height: 1.65;
+    color: #e8deff;
+    padding: 0 0.5rem;
+  }
+
+  .phrase-placeholder {
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: #4a3a6a;
+    line-height: 1.7;
+  }
+
+  .oracle-footer {
+    margin-top: 2.2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    color: #3a2a5a;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (max-width: 480px) {
+    .oracle-shell { padding: 2rem 1.25rem; }
+    .eye-svg { width: 160px; height: 160px; }
+    .phrase-text { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="oracle-shell">
+  <div class="stars-bg" id="starsContainer"></div>
+
+  <p class="oracle-eyebrow">&#10022; oráculo del café &#10022;</p>
+
+  <div class="eye-container" id="eyeContainer" onclick="reveal()" title="Consultá el oráculo">
+    <div class="pulse-ring" id="pulseRing"></div>
+    <svg class="eye-svg" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+      <polygon class="triangle-outer" points="90,18 162,148 18,148"/>
+      <polygon class="triangle-inner" points="90,30 150,140 30,140"/>
+      <line class="ray" x1="90" y1="18" x2="90" y2="2"/>
+      <line class="ray" x1="162" y1="148" x2="175" y2="158"/>
+      <line class="ray" x1="18"  y1="148" x2="5"   y2="158"/>
+      <line class="ray" x1="126" y1="83"  x2="144" y2="74"/>
+      <line class="ray" x1="54"  y1="83"  x2="36"  y2="74"/>
+      <line class="ray" x1="90"  y1="148" x2="90"  y2="166"/>
+      <ellipse class="eye-white" cx="90" cy="95" rx="42" ry="26"/>
+      <ellipse class="iris" cx="90" cy="95" rx="21" ry="21"/>
+      <ellipse class="iris-ring" cx="90" cy="95" rx="17" ry="17"/>
+      <ellipse class="iris-ring" cx="90" cy="95" rx="13" ry="13"/>
+      <circle class="pupil" cx="90" cy="95" r="9"/>
+      <circle class="eye-shine" cx="84" cy="89" r="3" opacity="0.7"/>
+      <circle class="eye-shine" cx="94" cy="100" r="1.5" opacity="0.35"/>
+      <circle class="orbit-dot" cx="90" cy="74" r="2.5" style="transform-origin:90px 95px"/>
+      <circle class="orbit-dot" cx="90" cy="116" r="1.5" style="transform-origin:90px 95px; animation-delay:-1.5s"/>
+    </svg>
+    <p class="eye-hint" id="hintText">consultar el oráculo</p>
+  </div>
+
+  <div class="divider"><div class="divider-dot"></div></div>
+
+  <div class="phrase-area" id="phraseArea">
+    <p class="phrase-placeholder">El oráculo aguarda tu pregunta.<br>Todo se revela en el momento justo.</p>
+  </div>
+
+  <p class="oracle-footer">&#9670; cada taza guarda un secreto &#9670;</p>
+</div>
+
+<script>
+const frases = [
+  {t:"Hoy es un buen día para decir lo que siempre callás.",c:"destino"},
+  {t:"El mail importante puede esperar hasta el segundo café.",c:"trabajo"},
+  {t:"Si no lo entendés antes del café, tampoco después. Pero queda mejor.",c:"sabiduría"},
+  {t:"Los lunes son una hipótesis. El martes confirma.",c:"tiempo"},
+  {t:"Alguien en esta oficina sabe la respuesta. Esa persona también quiere café.",c:"trabajo"},
+  {t:"El viernes no se explica, se siente.",c:"destino"},
+  {t:"Toda reunión que pudo ser un mail merece procesarse con café.",c:"sabiduría"},
+  {t:"Hoy el universo te está mirando. Devolvé la mirada con dignidad.",c:"destino"},
+  {t:"El caos de hoy es el proceso que van a documentar mañana.",c:"trabajo"},
+  {t:"La pausa del café no es tiempo perdido. Es donde nacen las mejores ideas.",c:"sabiduría"},
+  {t:"Hay días para crecer y días para sobrevivir. Los dos cuentan.",c:"destino"},
+  {t:"El que llega primero elige el lugar. El que llega segundo, el tema.",c:"trabajo"},
+  {t:"El miércoles existe para recordarnos que ya pasamos la mitad.",c:"tiempo"},
+  {t:"No todo tiene solución antes del mediodía. Pero podés intentarlo.",c:"destino"},
+  {t:"El café no juzga tu historial de pestañas del navegador.",c:"sabiduría"},
+  {t:"Si el plan no funciona, cambiá el plan, no el equipo.",c:"trabajo"},
+  {t:"Hoy algo inesperado va a salir bien.",c:"destino"},
+  {t:"Un buen café en silencio vale por tres reuniones.",c:"sabiduría"},
+  {t:"El viernes no se trabaja menos, se trabaja con más esperanza.",c:"tiempo"},
+  {t:"Cada error bien documentado es una contribución a la humanidad.",c:"trabajo"},
+  {t:"Confiá en el proceso. O al menos en el proceso hasta las 18:00.",c:"destino"},
+  {t:"El primer café es tuyo. El segundo es del equipo.",c:"sabiduría"},
+  {t:"Hoy alguien en esta oficina te va a sorprender para bien.",c:"destino"},
+  {t:"El lunes no es tu enemigo. Solo tiene muy mala fama.",c:"tiempo"},
+  {t:"Hay una versión de vos que ya resolvió esto. Solo tenés que llegar a ella.",c:"destino"},
+  {t:"Lo que no se dice en la reunión, se dice en el café.",c:"trabajo"},
+  {t:"La respuesta que buscás ya está en vos. El café solo la despierta.",c:"sabiduría"},
+  {t:"Hoy las estrellas conspiran a tu favor. Las de la oficina, al menos.",c:"destino"},
+  {t:"El universo tiene un plan. Tu jefe tiene otro. El café los reconcilia.",c:"sabiduría"},
+  {t:"Todo pasa por algo. El corte de luz en la reunión tenía sentido.",c:"destino"},
+  {t:"El café de las 10 es el verdadero comienzo del día.",c:"sabiduría"},
+  {t:"No todo lo que brilla es una buena idea. Pero con café, todo brilla un poco más.",c:"sabiduría"},
+  {t:"El que no toma café en el trabajo toma decisiones en frío. No siempre es bueno.",c:"trabajo"},
+  {t:"Una taza caliente en las manos es el mejor argumento.",c:"sabiduría"},
+  {t:"El silencio antes del primer café es sagrado. Respetalo.",c:"sabiduría"},
+  {t:"Hoy es el día en que algo que postergaste se va a resolver solo.",c:"destino"},
+  {t:"Los planetas se alinean. Tus tareas, todavía no. Pero van.",c:"destino"},
+  {t:"El universo susurra. El café grita. Escuchá al café.",c:"sabiduría"},
+  {t:"La energía que ponés hoy vuelve multiplicada. O eso dice el oráculo.",c:"destino"},
+  {t:"Cada sorbo es una decisión pequeña que cambia el rumbo del día.",c:"sabiduría"},
+  {t:"El carisma no se enseña, pero el café lo simula perfectamente.",c:"sabiduría"},
+  {t:"Hoy no es el día para apagar el incendio. Es el día para encontrar al que tira fósforos.",c:"trabajo"},
+  {t:"La productividad es proporcional a la calidad del café.",c:"trabajo"},
+  {t:"Hay respuestas que solo llegan después del segundo café. Sé paciente.",c:"sabiduría"},
+  {t:"El martes tiene mala prensa pero buena energía. Dale una chance.",c:"tiempo"},
+  {t:"No subestimes el poder de arrancar el día con la taza correcta.",c:"sabiduría"},
+  {t:"Hoy te van a pedir algo que no es tu trabajo. El café te dará fuerzas para decidir cómo responder.",c:"trabajo"},
+  {t:"La reunión de las 9 siempre dura más de lo previsto. Llevá café.",c:"trabajo"},
+  {t:"El universo premia a los que llegan antes de que se acabe el café.",c:"destino"},
+  {t:"Si no sabés qué hacer, empezá por el café. El resto se ordena solo.",c:"sabiduría"},
+  {t:"El jueves es el viernes del que no sabe que es jueves.",c:"tiempo"},
+  {t:"Una buena idea a las 8 am vale por diez a las 3 pm.",c:"trabajo"},
+  {t:"Hoy el universo te pide que confíes aunque no veas el camino completo.",c:"destino"},
+  {t:"El café es la única reunión que siempre vale la pena.",c:"sabiduría"},
+  {t:"Lo que no se resuelve antes del mediodía, se resuelve después de comer.",c:"trabajo"},
+  {t:"Hoy vas a entender algo que llevabas días sin poder ver.",c:"destino"},
+  {t:"La claridad llega con el vapor. Esperá el café, esperá la idea.",c:"sabiduría"},
+  {t:"El que sirve el café primero lidera sin decir una palabra.",c:"trabajo"},
+  {t:"Hoy una conversación informal va a importar más que cualquier informe.",c:"trabajo"},
+  {t:"El tiempo pasa diferente con una taza en la mano.",c:"sabiduría"},
+  {t:"Hoy tu intuición vale más que cualquier dato.",c:"destino"},
+  {t:"Cada conversación de pasillo es una reunión que no necesitó agenda.",c:"trabajo"},
+  {t:"El oráculo dice: antes de enviar ese mail, tomá un sorbo.",c:"sabiduría"},
+  {t:"El que escucha más que habla siempre sabe más. El café ayuda a escuchar.",c:"sabiduría"},
+  {t:"La semana tiene forma de montaña. Hoy estás subiendo. El café es el bastón.",c:"tiempo"},
+  {t:"Hoy alguien va a hacer algo que no esperabas. Agradecelo.",c:"destino"},
+  {t:"El café frío también tiene su encanto. Como los planes que cambian.",c:"sabiduría"},
+  {t:"Hay magia en la rutina cuando la elegís conscientemente.",c:"destino"},
+  {t:"El oráculo no miente: hoy es mejor día de lo que parece.",c:"destino"},
+  {t:"La paciencia es una virtud. El café es su aliado más fiel.",c:"sabiduría"},
+  {t:"Lo urgente rara vez es importante. Lo importante rara vez es urgente. El café siempre es ambas cosas.",c:"trabajo"},
+  {t:"Hoy vas a recordar por qué elegiste este trabajo.",c:"destino"},
+  {t:"El descanso también es productividad. El café también.",c:"trabajo"},
+  {t:"La oficina es un ecosistema. El café es la fotosíntesis.",c:"sabiduría"},
+  {t:"Hoy la suerte está de tu lado, pero no le digas a nadie.",c:"destino"},
+  {t:"El que no toma café tiene razones misteriosas que el oráculo respeta pero no comprende.",c:"sabiduría"},
+  {t:"Cada deadline es una profecía. El café ayuda a cumplirla.",c:"trabajo"},
+  {t:"Hoy vas a hacer algo pequeño que tendrá consecuencias grandes.",c:"destino"},
+  {t:"El café de las 16 es una declaración de intenciones.",c:"sabiduría"},
+  {t:"No todo error es un fracaso. Algunos son el inicio de algo mejor.",c:"destino"},
+  {t:"La energía del equipo se contagia. Contagiá la buena.",c:"trabajo"},
+  {t:"Hoy el universo te invita a soltar lo que ya no tiene solución.",c:"destino"},
+  {t:"El café no resuelve los problemas, pero te pone en condiciones de resolverlos vos.",c:"sabiduría"},
+  {t:"Hoy es un buen día para hacer esa pregunta que venías postergando.",c:"trabajo"},
+  {t:"Las mejores alianzas se forman en la cafetera.",c:"trabajo"},
+  {t:"El oráculo vio tu semana. Dice que el jueves te sorprendés.",c:"tiempo"},
+  {t:"Hay conversaciones que cambian todo. Hoy puede ser una de esas.",c:"destino"},
+  {t:"La concentración es un músculo. El café es el gimnasio.",c:"trabajo"},
+  {t:"Hoy vas a terminar algo que tenías empezado hace tiempo.",c:"destino"},
+  {t:"El que sonríe antes del café es o un iluminado o un peligro.",c:"sabiduría"},
+  {t:"Hoy la incertidumbre es parte del proceso, no el problema.",c:"destino"},
+  {t:"El oráculo dice: no respondas ese mensaje todavía.",c:"trabajo"},
+  {t:"Los grandes proyectos empezaron siendo una conversación al lado de una taza.",c:"trabajo"},
+  {t:"Hoy el cosmos te pide que seas más amable con vos mismo.",c:"destino"},
+  {t:"El café no distingue jerarquías. En eso se parece al buen liderazgo.",c:"sabiduría"},
+  {t:"Hoy vas a necesitar paciencia. El universo te la manda con el café.",c:"destino"},
+  {t:"No hay problema que resista tres cafés y una buena noche de sueño.",c:"sabiduría"},
+  {t:"El martes tiene algo que el lunes no: momentum.",c:"tiempo"},
+  {t:"Hoy alguien va a necesitar que lo escuches. Estás listo.",c:"destino"},
+  {t:"El ritual del café es la meditación de los que no meditan.",c:"sabiduría"},
+  {t:"Hoy tu mayor fortaleza va a ser adaptarte sin drama.",c:"destino"},
+  {t:"El oráculo recuerda: lo que se hace con cuidado siempre se nota.",c:"trabajo"},
+  {t:"La oficina más caótica tiene siempre una persona que sabe dónde está todo.",c:"trabajo"},
+  {t:"Hoy esa persona sos vos.",c:"destino"},
+  {t:"El que no sabe decir que no, dice sí a todo menos a sí mismo.",c:"sabiduría"},
+  {t:"El café de la mañana es una promesa. El de la tarde es un logro.",c:"sabiduría"},
+  {t:"Hoy el oráculo sugiere: antes de hablar, respirá. Antes de respirar, tomá café.",c:"sabiduría"},
+  {t:"La semana que parece larga a veces esconde el mejor viernes.",c:"tiempo"},
+  {t:"No todo lo que no funciona está roto. A veces solo necesita tiempo.",c:"destino"},
+  {t:"Hoy el universo conspira para que algo importante se acomode.",c:"destino"},
+  {t:"El oráculo no da certezas. Da café y perspectiva.",c:"sabiduría"},
+  {t:"Hoy es buen día para confiar en alguien que todavía no conocés del todo.",c:"destino"},
+  {t:"El silencio entre dos personas que ya se entendieron vale más que mil palabras.",c:"sabiduría"},
+  {t:"El oráculo vio tu bandeja de entrada. Dice que la de los demás está peor.",c:"trabajo"},
+  {t:"Hoy vas a hacer algo que mañana te va a alegrar haber hecho.",c:"destino"},
+  {t:"La creatividad no tiene horario, pero florece mejor con una taza cerca.",c:"trabajo"},
+  {t:"El que pregunta cuando no entiende siempre llega más lejos.",c:"sabiduría"},
+  {t:"Hoy el universo te pide que te quedes con lo esencial.",c:"destino"},
+  {t:"El trabajo bien hecho no necesita anuncio.",c:"trabajo"},
+  {t:"Hoy alguien te va a agradecer algo que vos ya habías olvidado.",c:"destino"},
+  {t:"El oráculo dice: ese proyecto que parece enorme empieza con una sola tarea.",c:"trabajo"},
+  {t:"La energía que ahorrás en drama la podés invertir en resultados.",c:"trabajo"},
+  {t:"Hoy es el día de empezar, no de esperar el momento perfecto.",c:"destino"},
+  {t:"El café solo no alcanza, pero sin café no alcanza nada.",c:"sabiduría"},
+  {t:"Hoy el universo tiene humor. Reíte con él.",c:"destino"},
+  {t:"El oráculo advierte: no abras ese Excel antes de tomar el primer café.",c:"trabajo"},
+  {t:"Las cosas importantes rara vez son urgentes cuando recién empezás el día.",c:"trabajo"},
+  {t:"Hoy tu mejor versión llega después de las 10.",c:"destino"},
+  {t:"El café es el único colega que nunca llega tarde.",c:"sabiduría"},
+  {t:"Hoy va a haber un pequeño milagro. No lo ignorés.",c:"destino"},
+  {t:"La buena energía es contagiosa. Hoy sos el foco.",c:"destino"},
+  {t:"El oráculo dice: ese miedo que tenés es más pequeño de lo que parece.",c:"destino"},
+  {t:"Hoy algo viejo se cierra para que algo nuevo pueda entrar.",c:"destino"},
+  {t:"El café tiene memoria. Cada taza trae los buenos momentos de las anteriores.",c:"sabiduría"},
+  {t:"Hoy vas a resolver algo que parecía imposible.",c:"destino"},
+  {t:"No subestimes una buena pausa. El cerebro trabaja mientras descansás.",c:"trabajo"},
+  {t:"Hoy el oráculo pide que confíes en tu propio criterio.",c:"destino"},
+  {t:"El que sabe cuándo parar siempre llega más lejos.",c:"sabiduría"},
+  {t:"Hoy el equipo funciona mejor si vos también funcionás bien.",c:"trabajo"},
+  {t:"El oráculo dice: esa conversación que postergás, tenela hoy.",c:"trabajo"},
+  {t:"Cada crisis tiene una lección oculta. La de hoy no es la excepción.",c:"destino"},
+  {t:"Hoy es buen día para simplificar algo que tenías demasiado complicado.",c:"trabajo"},
+  {t:"El oráculo recomienda: tomá agua además del café. Solo por hoy.",c:"sabiduría"},
+  {t:"Hoy la solución está más cerca de lo que creés.",c:"destino"},
+  {t:"El que sabe para qué trabaja nunca trabaja del todo mal.",c:"trabajo"},
+  {t:"Hoy el universo te manda claridad. Usala bien.",c:"destino"},
+  {t:"El oráculo dice: no todo necesita tu energía. Elegí bien.",c:"sabiduría"},
+  {t:"Hoy alguien del equipo brilla más de lo usual. Notalo.",c:"trabajo"},
+  {t:"El café de la cafetera rota igual tiene algo especial.",c:"sabiduría"},
+  {t:"Hoy el universo te recuerda que ya superaste cosas más difíciles.",c:"destino"},
+  {t:"La reunión que más se necesitaba era la de hoy.",c:"trabajo"},
+  {t:"El oráculo dice: lo que no se puede cambiar, se puede resignificar.",c:"destino"},
+  {t:"Hoy vas a aprender algo que no estaba en ningún manual.",c:"destino"},
+  {t:"El trabajo en equipo siempre fue mejor con café de por medio.",c:"trabajo"},
+  {t:"Hoy el universo premia la constancia.",c:"destino"},
+  {t:"El oráculo dice: ese detalle que pasaste por alto es importante. Volvé a mirarlo.",c:"trabajo"},
+  {t:"La intuición es datos que el cerebro procesó sin avisarte.",c:"sabiduría"},
+  {t:"Hoy algo que no entendías ayer cobra sentido.",c:"destino"},
+  {t:"El oráculo vio tu agenda. Dice que el espacio en blanco también es trabajo.",c:"trabajo"},
+  {t:"Hoy es el día perfecto para agradecer en voz alta.",c:"destino"},
+  {t:"El mejor momento para hacer algo era ayer. El segundo mejor es ahora, con café.",c:"sabiduría"},
+  {t:"Hoy el universo te ofrece una segunda oportunidad. Agarrala.",c:"destino"},
+  {t:"El oráculo dice: la calma no es pasividad, es estrategia.",c:"sabiduría"},
+  {t:"Hoy el caos es temporario. El café es permanente.",c:"sabiduría"},
+  {t:"El que no sabe de dónde viene no sabe a dónde va. El café ayuda con ambas preguntas.",c:"sabiduría"},
+  {t:"Hoy la respuesta correcta es la que nadie quería decir.",c:"trabajo"},
+  {t:"El oráculo dice: antes de quejarte, preguntate si podés cambiarlo.",c:"sabiduría"},
+  {t:"Hoy el universo te invita a moverte aunque no tengas todo claro.",c:"destino"},
+  {t:"La pausa que parece pérdida de tiempo muchas veces es la mejor inversión.",c:"trabajo"},
+  {t:"Hoy vas a conectar dos ideas que parecían no tener relación.",c:"destino"},
+  {t:"El oráculo dice: ese compañero que te saca de quicio también tiene algo que enseñarte.",c:"trabajo"},
+  {t:"Hoy la energía del equipo depende un poco de vos. Dale.",c:"trabajo"},
+  {t:"El café es la única variable constante en un sistema de variables.",c:"sabiduría"},
+  {t:"Hoy el universo te pide que seas el que empieza.",c:"destino"},
+  {t:"El que termina lo que empieza tiene siempre más opciones que el que nunca empieza.",c:"trabajo"},
+  {t:"Hoy algo que no terminaste de entender se va a aclarar.",c:"destino"},
+  {t:"El oráculo dice: no hay decisión perfecta, hay decisiones tomadas a tiempo.",c:"sabiduría"},
+  {t:"Hoy el universo te manda paciencia aunque no la pediste.",c:"destino"},
+  {t:"El trabajo que hacés cuando nadie mira define quién sos.",c:"trabajo"},
+  {t:"Hoy va a pasar algo que vas a querer contarle a alguien.",c:"destino"},
+  {t:"El oráculo dice: el detalle que cuidaste sin que nadie te lo pidiera fue notado.",c:"trabajo"},
+  {t:"Hoy el universo te recuerda que las cosas pequeñas también importan.",c:"destino"},
+  {t:"El que sabe cuándo pedir ayuda siempre llega más lejos solo.",c:"sabiduría"},
+  {t:"Hoy algo que postergaste se va a resolver más rápido de lo que esperabas.",c:"destino"},
+  {t:"El oráculo dice: el equipo que toma café junto trabaja mejor junto.",c:"trabajo"},
+  {t:"Hoy el universo te da permiso de no tener todas las respuestas.",c:"destino"},
+  {t:"La claridad llega cuando dejás de forzarla. Y cuando tomás el segundo café.",c:"sabiduría"},
+  {t:"Hoy tu presencia en el equipo importa más de lo que pensás.",c:"trabajo"},
+  {t:"El oráculo dice: ese proyecto del que dudás tiene más potencial del que ves.",c:"trabajo"},
+  {t:"Hoy el universo quiere que descanses un poco más de lo habitual.",c:"destino"},
+  {t:"El café de la tarde tiene otro sabor. Como las ideas que llegan cuando ya bajaste la guardia.",c:"sabiduría"},
+  {t:"Hoy alguien va a decir exactamente lo que el equipo necesitaba escuchar.",c:"trabajo"},
+  {t:"El oráculo dice: no confundas urgencia con importancia.",c:"sabiduría"},
+  {t:"Hoy el universo te pide que celebres lo que ya lograste.",c:"destino"},
+  {t:"El que trabaja con propósito nunca trabaja demasiado.",c:"trabajo"},
+  {t:"Hoy vas a entender por qué las cosas salieron como salieron.",c:"destino"},
+  {t:"El oráculo dice: lo que te molesta hoy mañana ya no va a importar tanto.",c:"sabiduría"},
+  {t:"Hoy el universo conspira para que termines el día bien.",c:"destino"},
+  {t:"El café que tomás con alguien siempre sabe mejor que el que tomás solo.",c:"sabiduría"},
+  {t:"Hoy una pequeña acción tiene un gran efecto.",c:"destino"},
+  {t:"El oráculo dice: antes de la solución viene siempre la pregunta correcta.",c:"trabajo"},
+  {t:"Hoy el universo te recuerda que el proceso también es el destino.",c:"destino"},
+  {t:"No hay equipo perfecto, hay equipos que se entienden. El café facilita el entendimiento.",c:"trabajo"},
+  {t:"Hoy vas a hacer algo que vale más de lo que parece.",c:"destino"},
+  {t:"El oráculo dice: lo que falta no siempre es tiempo. A veces es foco.",c:"trabajo"},
+  {t:"Hoy el universo te invita a confiar en el proceso aunque no veas el resultado todavía.",c:"destino"},
+  {t:"El que empieza el día con intención siempre termina mejor el día.",c:"sabiduría"},
+  {t:"Hoy alguien va a agradecer tu presencia sin decirlo con palabras.",c:"destino"},
+  {t:"El oráculo dice: la simplicidad es el mayor logro.",c:"sabiduría"},
+  {t:"Hoy el universo te da una señal. Ya la recibiste, aunque no lo sepas todavía.",c:"destino"},
+  {t:"El café une lo que las reuniones separan.",c:"trabajo"},
+  {t:"Hoy es el día de empezar ese hábito que venías postergando.",c:"destino"},
+  {t:"El oráculo dice: no todo lo que tarda es lento. A veces solo está madurando.",c:"sabiduría"},
+  {t:"Hoy el universo te manda una dosis extra de claridad.",c:"destino"},
+  {t:"La oficina que comparte el café comparte también las ideas.",c:"trabajo"},
+  {t:"Hoy vas a encontrar la solución donde menos la esperabas.",c:"destino"},
+  {t:"El oráculo dice: el que no pide, no recibe. Hoy es buen día para pedir.",c:"trabajo"},
+  {t:"Hoy el universo te recuerda que ya sos suficiente.",c:"destino"},
+  {t:"El primer sorbo del día es el más honesto.",c:"sabiduría"},
+  {t:"Hoy algo que estaba bloqueado se va a desbloquear.",c:"destino"},
+  {t:"El oráculo dice: hoy no es día de perfección, es día de avance.",c:"trabajo"},
+  {t:"Hoy el universo te pide que confíes en alguien que todavía no te lo pidió.",c:"destino"},
+  {t:"La buena decisión no siempre es la más cómoda.",c:"sabiduría"},
+  {t:"Hoy vas a poder con más de lo que creés.",c:"destino"},
+  {t:"El oráculo dice: el mejor equipo no es el más brillante, es el más consistente.",c:"trabajo"},
+  {t:"Hoy el universo te manda un recordatorio: todo pasa.",c:"destino"},
+  {t:"El café tiene el poder de hacer que el mundo espere un momento.",c:"sabiduría"},
+  {t:"Hoy algo que parecía complicado tiene una salida simple.",c:"destino"},
+  {t:"El oráculo dice: la energía que invertís en preocuparte también sirve para resolver.",c:"sabiduría"},
+  {t:"Hoy el universo te va a dar exactamente lo que necesitás.",c:"destino"},
+  {t:"La charla de la cafetera muchas veces vale más que la reunión de sala.",c:"trabajo"},
+  {t:"Hoy vas a hacer algo que le va a facilitar el día a alguien más.",c:"destino"},
+  {t:"El oráculo dice: lo que sembrás hoy lo cosechás en el momento menos esperado.",c:"destino"},
+  {t:"Hoy el universo te pide que vayas más despacio para llegar más lejos.",c:"sabiduría"},
+  {t:"El trabajo difícil de hoy es el caso de éxito de mañana.",c:"trabajo"},
+  {t:"Hoy algo que no tenías planeado va a resultar ser lo más importante del día.",c:"destino"},
+  {t:"El oráculo dice: el que escucha sin juzgar siempre sabe más.",c:"sabiduría"},
+  {t:"Hoy el universo te recuerda que el equipo también necesita de vos.",c:"trabajo"},
+  {t:"El café perfecto no existe. El momento perfecto para tomarlo, sí: ahora.",c:"sabiduría"},
+  {t:"Hoy vas a conectar con alguien de una manera que no esperabas.",c:"destino"},
+  {t:"El oráculo dice: ese nudo que tenés en la cabeza se deshace si lo escribís.",c:"trabajo"},
+  {t:"Hoy el universo te manda un empujón. Aprovechalo.",c:"destino"},
+  {t:"La constancia hace lo que el talento solo promete.",c:"trabajo"},
+  {t:"Hoy es un buen día para soltar el control de lo que no depende de vos.",c:"destino"},
+  {t:"El oráculo dice: el que aprende de los errores ajenos llega más rápido.",c:"sabiduría"},
+  {t:"Hoy el universo pone en tu camino exactamente lo que necesitás ver.",c:"destino"},
+  {t:"La oficina tiene su propio ecosistema. Hoy el ambiente es propicio.",c:"trabajo"},
+  {t:"Hoy alguien va a aprender algo gracias a vos, aunque no te lo digan.",c:"destino"},
+  {t:"El oráculo dice: la próxima semana empieza hoy.",c:"tiempo"},
+  {t:"Hoy el universo te invita a celebrar lo pequeño.",c:"destino"},
+  {t:"El que da reconocimiento recibe reconocimiento. Es la ley del café.",c:"trabajo"},
+  {t:"Hoy una idea que tenías en borrador va a estar lista.",c:"trabajo"},
+  {t:"El oráculo dice: no esperes que todo esté bien para estar bien.",c:"destino"},
+  {t:"Hoy el universo te recuerda que el descanso también es parte del trabajo.",c:"sabiduría"},
+  {t:"La mejor reunión siempre empieza cinco minutos después de que llega el café.",c:"trabajo"},
+  {t:"Hoy vas a entender algo sobre alguien que antes no entendías.",c:"destino"},
+  {t:"El oráculo dice: lo que hoy parece un desvío mañana se llama aprendizaje.",c:"destino"},
+  {t:"Hoy el universo te pide que confíes en el ritmo de las cosas.",c:"destino"},
+  {t:"El café no discrimina: es igual de necesario un lunes que un viernes.",c:"sabiduría"},
+  {t:"Hoy vas a terminar el día mejor de como lo empezaste.",c:"destino"},
+  {t:"El oráculo dice: la pausa no es derrota, es estrategia.",c:"sabiduría"},
+  {t:"Hoy el universo te manda precisamente la persona que necesitabas hablar.",c:"destino"},
+  {t:"El que toma su trabajo en serio sin tomarse demasiado en serio a sí mismo tiene todo.",c:"trabajo"},
+  {t:"Hoy algo que no sabías hacer ya lo sabés.",c:"destino"},
+  {t:"El oráculo dice: el camino largo siempre enseña más que el atajo.",c:"sabiduría"},
+  {t:"Hoy el universo te recuerda que estás más cerca de lo que creés.",c:"destino"},
+  {t:"El café tibio también nutre. Como los días que no son perfectos pero avanzan.",c:"sabiduría"},
+  {t:"Hoy tu presencia hace diferencia aunque no lo notes.",c:"destino"},
+  {t:"El oráculo dice: no todo lo que urge merece tu atención ahora.",c:"trabajo"},
+  {t:"Hoy el universo te da permiso de empezar de nuevo si hace falta.",c:"destino"},
+  {t:"La claridad que buscás ya está. El café solo la deja reposar.",c:"sabiduría"},
+  {t:"Hoy vas a hacer algo que te va a enorgullecer.",c:"destino"},
+  {t:"El oráculo dice: el que cuida los detalles cuida el todo.",c:"trabajo"},
+  {t:"Hoy el universo conspira para que algo que parecía estancado avance.",c:"destino"},
+  {t:"El café de equipo une más que cualquier teambuilding.",c:"trabajo"},
+  {t:"Hoy alguien del equipo necesita que le digas que va bien.",c:"trabajo"},
+  {t:"El oráculo dice: lo que no pudiste ayer, hoy es posible.",c:"destino"},
+  {t:"Hoy el universo te recuerda que la imperfección también tiene valor.",c:"destino"},
+  {t:"El que llega al final del día con energía positiva también empezó bien.",c:"sabiduría"},
+  {t:"Hoy vas a encontrar el equilibrio entre lo que querés y lo que podés.",c:"destino"},
+  {t:"El oráculo dice: el que no descansa bien, no decide bien.",c:"sabiduría"},
+  {t:"Hoy el universo te va a mostrar que la perseverancia tiene su recompensa.",c:"destino"},
+  {t:"La taza vacía es una invitación a volver a empezar.",c:"sabiduría"},
+  {t:"Hoy algo que dabas por perdido puede tener una segunda vuelta.",c:"destino"},
+  {t:"El oráculo dice: cada conversación es una oportunidad de entender algo nuevo.",c:"sabiduría"},
+  {t:"Hoy el universo te pide que seas más curioso.",c:"destino"},
+  {t:"El café habla de continuidad. Siempre hay otra taza.",c:"sabiduría"},
+  {t:"Hoy vas a descubrir que una limitación tuya es también una fortaleza.",c:"destino"},
+  {t:"El oráculo dice: el que pregunta aprende. El que escucha, también.",c:"sabiduría"},
+  {t:"Hoy el universo te recuerda que el tiempo bien usado es el único recurso que vale.",c:"sabiduría"},
+  {t:"La oficina tiene sus astros. Hoy vos sos uno de los más brillantes.",c:"destino"},
+  {t:"Hoy algo que no entendías ayer cobra sentido.",c:"destino"},
+  {t:"El oráculo dice: el liderazgo también es saber cuándo no hablar.",c:"trabajo"},
+  {t:"Hoy el universo te manda una dosis de valentía para lo que postergás.",c:"destino"},
+  {t:"El café que compartís siempre tiene más sabor que el que tomás solo.",c:"sabiduría"},
+  {t:"Hoy vas a poder con eso que te daba miedo.",c:"destino"},
+  {t:"El oráculo dice: el que termina el día con gratitud empieza el siguiente mejor.",c:"sabiduría"},
+  {t:"Hoy el universo te invita a mirar el problema desde otro ángulo.",c:"destino"},
+  {t:"El trabajo bien comunicado es la mitad del trabajo hecho.",c:"trabajo"},
+  {t:"Hoy alguien va a venir con una solución que no se te había ocurrido.",c:"trabajo"},
+  {t:"El oráculo dice: hoy es el día de decir lo que pensás con respeto y claridad.",c:"trabajo"},
+  {t:"Hoy el universo te recuerda que el caos de hoy tiene orden propio.",c:"destino"},
+  {t:"El café siempre aparece cuando más se necesita. El oráculo también.",c:"sabiduría"},
+];
+
+let lastIdx = -1;
+
+function reveal() {
+  let idx;
+  do { idx = Math.floor(Math.random() * frases.length); } while (idx === lastIdx && frases.length > 1);
+  lastIdx = idx;
+
+  const ec = document.getElementById("eyeContainer");
+  const pa = document.getElementById("phraseArea");
+  const pr = document.getElementById("pulseRing");
+  const ht = document.getElementById("hintText");
+
+  ec.classList.add("active","pulsing");
+  pa.classList.add("fading");
+
+  setTimeout(() => { ec.classList.remove("pulsing"); void pr.offsetWidth; }, 820);
+
+  setTimeout(() => {
+    const f = frases[idx];
+    pa.innerHTML = `<span class="phrase-cat">${f.c}</span><p class="phrase-text">${f.t}</p>`;
+    pa.classList.remove("fading");
+    ht.textContent = "consultar de nuevo";
+  }, 360);
+}
+
+(function buildStars() {
+  const container = document.getElementById("starsContainer");
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement("div");
+    s.className = "star";
+    s.style.left = Math.random()*100+"%";
+    s.style.top = Math.random()*100+"%";
+    const sz = Math.random()<0.12 ? 3 : 2;
+    s.style.width = s.style.height = sz+"px";
+    s.style.setProperty("--d",(2+Math.random()*4).toFixed(1)+"s");
+    s.style.setProperty("--delay",(Math.random()*5).toFixed(1)+"s");
+    s.style.setProperty("--max-op",(0.25+Math.random()*0.75).toFixed(2));
+    container.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>
